@@ -1,5 +1,4 @@
-# LaundryOS
-LaundryOS is a web-based laundry management and billing system designed to digitize the daily operations of a laundry business.
+
 # LaundryOS – Laundry Management, Billing and Garment Tagging System
 
 **LaundryOS** is a web-based laundry management system designed to simplify and streamline laundry operations through customer management, order processing, automated billing, garment tracking, rack organisation and payment management. It helps laundry businesses reduce manual effort, improve operational accuracy and maintain organised records throughout the garment care process.
