@@ -1,0 +1,188 @@
+
+{% extends "base.html" %}
+
+{% block title %}Customers | LaundryCare{% endblock %}
+{% block page_heading %}Customers{% endblock %}
+
+{% block content %}
+
+<section class="welcome-section">
+    <div>
+        <p class="section-eyebrow">CUSTOMER MANAGEMENT</p>
+        <h2>Your Customers</h2>
+        <p>Maintain customer details and manage your regular laundry clients.</p>
+    </div>
+</section>
+
+<div class="dashboard-two-column">
+
+    <!-- ADD CUSTOMER FORM -->
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <p class="section-eyebrow">NEW CUSTOMER</p>
+                <h2>Register Customer</h2>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('customers') }}" class="form-layout">
+
+            <div class="form-group">
+                <label for="name">Full Name *</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="Enter customer name"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number *</label>
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    placeholder="Enter phone number"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="address">Address</label>
+                <textarea
+                    id="address"
+                    name="address"
+                    rows="3"
+                    placeholder="Enter customer address"
+                ></textarea>
+            </div>
+
+            <button type="submit" class="button button-primary">
+                + Add Customer
+            </button>
+
+        </form>
+    </section>
+
+    <!-- CUSTOMER SUMMARY -->
+    <section class="panel customer-summary-panel">
+        <p class="section-eyebrow">CUSTOMER OVERVIEW</p>
+        <h2>Customer Records</h2>
+
+        <div class="customer-summary-number">
+            {{ customers|length }}
+        </div>
+
+        <p class="stat-note">Registered customers</p>
+
+        <div class="summary-divider"></div>
+
+        <p>
+            Customer information is stored in the system and can be selected
+            when creating a laundry order.
+        </p>
+    </section>
+
+</div>
+
+
+<!-- CUSTOMER TABLE -->
+<section class="panel">
+
+    <div class="panel-header">
+        <div>
+            <p class="section-eyebrow">CUSTOMER DIRECTORY</p>
+            <h2>Registered Customers</h2>
+        </div>
+
+        <span class="status-badge status-neutral">
+            {{ customers|length }} customers
+        </span>
+    </div>
+
+    <form method="GET" action="{{ url_for('customers') }}" class="search-form">
+        <input
+            type="text"
+            name="q"
+            placeholder="Search by name or phone number..."
+            value="{{ request.args.get('q', '') }}"
+        >
+
+        <button type="submit" class="button button-primary">
+            Search
+        </button>
+
+        {% if request.args.get('q') %}
+            <a href="{{ url_for('customers') }}" class="button button-secondary">
+                Clear
+            </a>
+        {% endif %}
+    </form>
+
+    <div class="table-wrapper">
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>Customer ID</th>
+                    <th>Name</th>
+                    <th>Phone Number</th>
+                    <th>Address</th>
+                    <th>Total Orders</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for customer in customers %}
+                <tr>
+
+                    <td>
+                        <strong>#{{ customer.id }}</strong>
+                    </td>
+
+                    <td>
+                        <div class="table-primary-text">
+                            {{ customer.name }}
+                        </div>
+                    </td>
+
+                    <td>{{ customer.phone }}</td>
+
+                    <td>
+                        {{ customer.address or "Not provided" }}
+                    </td>
+
+                    <td>
+                        {{ customer.orders|length }}
+                    </td>
+
+                    <td>
+                        <a
+                            href="{{ url_for('orders', q=customer.phone) }}"
+                            class="table-link"
+                        >
+                            View orders →
+                        </a>
+                    </td>
+
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty-table">
+                        No customers registered yet. Add your first customer
+                        using the form above.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+</section>
+
+{% endblock %}
