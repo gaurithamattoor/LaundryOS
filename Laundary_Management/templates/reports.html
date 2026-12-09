@@ -1,0 +1,359 @@
+
+{% extends "base.html" %}
+
+{% block title %}Reports & Analytics | Laundry Management{% endblock %}
+
+{% block content %}
+<div class="page-content">
+
+    <div class="page-header">
+        <div>
+            <h1>Reports & Analytics</h1>
+            <p>Monitor laundry revenue, pending payments, services, and order status.</p>
+        </div>
+
+        <button class="button button-primary" onclick="window.print()">
+            Print Report
+        </button>
+    </div>
+
+    <!-- Financial Summary -->
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-label">Total Order Value</div>
+            <div class="stat-value">
+                ₹{{ "%.2f"|format(total_value|default(0)) }}
+            </div>
+            <div class="stat-description">Value of all orders</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Revenue Collected</div>
+            <div class="stat-value">
+                ₹{{ "%.2f"|format(paid_revenue|default(0)) }}
+            </div>
+            <div class="stat-description">Payments marked as paid</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Pending Payments</div>
+            <div class="stat-value">
+                ₹{{ "%.2f"|format(pending_value|default(0)) }}
+            </div>
+            <div class="stat-description">Payments yet to be collected</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Total Orders</div>
+            <div class="stat-value">{{ orders|length }}</div>
+            <div class="stat-description">Orders recorded in the system</div>
+        </div>
+
+    </div>
+<!-- Top Customers -->
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Top Customers</h2>
+            <p>Customers ranked by number of orders.</p>
+        </div>
+    </div>
+
+    {% if top_customers %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Customer</th>
+                    <th>Phone</th>
+                    <th>Total Orders</th>
+                    <th>Total Spent</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for customer in top_customers %}
+                <tr>
+                    <td>#{{ loop.index }}</td>
+                    <td><strong>{{ customer["name"] }}</strong></td>
+                    <td>{{ customer["phone"] or '—' }}</td>
+                    <td>{{ customer["orders"] }}</td>
+                    <td>
+                        <strong>₹{{ "%.2f"|format(customer["total_spent"]) }}</strong>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-message">No customer data available yet.</p>
+    {% endif %}
+</div>
+
+<!-- Top Services Graph -->
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h2>Top Services</h2>
+            <p>Most frequently selected services by number of orders.</p>
+        </div>
+    </div>
+
+    {% if top_services %}
+    <div class="service-chart">
+
+        {% for service, count in top_services %}
+        <div class="service-chart-row">
+
+            <div class="service-chart-label">
+                <span>{{ service }}</span>
+                <strong>{{ count }} orders</strong>
+            </div>
+
+            <div class="service-chart-track">
+                <div class="service-chart-bar"
+                     style="width: {{ (count / max_service_orders * 100)|round(1) }}%;">
+                </div>
+            </div>
+
+        </div>
+        {% endfor %}
+
+    </div>
+    {% else %}
+    <p class="empty-message">No service data available yet.</p>
+    {% endif %}
+</div>
+
+        
+    <!-- Service Summary -->
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Service-wise Summary</h2>
+                <p>Order value grouped by laundry service.</p>
+            </div>
+        </div>
+
+        {% if service_totals %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Service</th>
+                        <th>Total Order Value</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for service, amount in service_totals.items() %}
+                    <tr>
+                        <td>{{ service or 'Other Services' }}</td>
+                        <td><strong>₹{{ "%.2f"|format(amount|default(0)) }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-message">No service data available yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- Payment Summary -->
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Payment Method Summary</h2>
+                <p>Order value grouped by payment method.</p>
+            </div>
+        </div>
+
+        {% if payment_totals %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Payment Method</th>
+                        <th>Total Order Value</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for method, amount in payment_totals.items() %}
+                    <tr>
+                        <td>{{ method or 'Not specified' }}</td>
+                        <td><strong>₹{{ "%.2f"|format(amount|default(0)) }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-message">No payment data available yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- Order Status Summary -->
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Order Status Summary</h2>
+                <p>Understand the current workload and delivery progress.</p>
+            </div>
+        </div>
+
+        {% if status_totals %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order Status</th>
+                        <th>Number of Orders</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for status, count in status_totals.items() %}
+                    <tr>
+                        <td>
+                            <span class="status-badge">{{ status }}</span>
+                        </td>
+                        <td><strong>{{ count }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-message">No order status data available yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Order Records</h2>
+                <p>Review individual orders and their payment details.</p>
+            </div>
+        </div>
+
+        {% if orders %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Service</th>
+                        <th>Amount</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>#{{ order.id }}</td>
+
+                        <td>
+                            {% if order.customer %}
+                                {{ order.customer.name }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if order.created_at %}
+                                {{ order.created_at.strftime('%d %b %Y') }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>{{ order.service or order.pricing_type or 'Laundry Service' }}</td>
+
+                        <td>₹{{ "%.2f"|format(order.total|default(0)) }}</td>
+
+                        <td>{{ order.payment_status or 'Pending' }}</td>
+
+                        <td>{{ order.status or 'Received' }}</td>
+
+                        <td>
+                            <a
+                                href="{{ url_for('order_detail', order_id=order.id) }}"
+                                class="button button-small"
+                            >
+                                View
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h3>No reports available</h3>
+            <p>Once you create orders, the report summaries will appear here.</p>
+
+            <a href="{{ url_for('new_order') }}" class="button button-primary">
+                Create New Order
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+<style>
+.service-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 10px 0;
+}
+
+.service-chart-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.service-chart-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+}
+
+.service-chart-label strong {
+    color: var(--primary, #167d78);
+    white-space: nowrap;
+}
+
+.service-chart-track {
+    width: 100%;
+    height: 12px;
+    background: #e4f5f1;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.service-chart-bar {
+    height: 100%;
+    background: var(--primary, #167d78);
+    border-radius: 20px;
+    min-width: 3px;
+}
+</style>
+
+{% endblock %}

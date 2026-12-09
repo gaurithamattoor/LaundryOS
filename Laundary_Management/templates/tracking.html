@@ -1,0 +1,181 @@
+
+{% extends "base.html" %}
+
+{% block title %}Garment Tracking | Laundry Management{% endblock %}
+
+{% block content %}
+<div class="page-content">
+
+    <div class="page-header">
+        <div>
+            <h1>Garment Tracking</h1>
+            <p>Track individual garments, their current status, and rack locations.</p>
+        </div>
+        <a href="{{ url_for('new_order') }}" class="button button-primary">
+            + New Order
+        </a>
+    </div>
+
+    <!-- Search Section -->
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Find a Garment</h2>
+                <p>Search using a tag code, garment name, customer name, phone number, or order ID.</p>
+            </div>
+        </div>
+
+        <form method="GET" action="{{ url_for('tracking') }}" class="search-form">
+            <input
+                type="text"
+                name="q"
+                value="{{ query }}"
+                placeholder="Enter tag code, garment, customer, or order ID..."
+            >
+
+            <button type="submit" class="button button-primary">
+                Search
+            </button>
+
+            {% if query %}
+                <a href="{{ url_for('tracking') }}" class="button">
+                    Clear
+                </a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Garment Results -->
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Garment Records</h2>
+                <p>{{ garments|length }} garment(s) found</p>
+            </div>
+        </div>
+
+        {% if garments %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Garment</th>
+                        <th>Tag Code</th>
+                        <th>Customer</th>
+                        <th>Order</th>
+                        <th>Current Status</th>
+                        <th>Rack Location</th>
+                        <th>Damage Notes</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for garment in garments %}
+                    <tr>
+                        <td>
+                            <strong>{{ garment.name }}</strong>
+                        </td>
+
+                        <td>
+                            <span class="tag-code">
+                                {{ garment.tag_code }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if garment.order and garment.order.customer %}
+                                <strong>{{ garment.order.customer.name }}</strong>
+                                <br>
+                                <small>{{ garment.order.customer.phone }}</small>
+                            {% else %}
+                                <span>—</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if garment.order %}
+                                <a href="{{ url_for('order_detail', order_id=garment.order.id) }}">
+                                    #{{ garment.order.id }}
+                                </a>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if garment.order %}
+                                <span class="status-badge">
+                                    {{ garment.order.status }}
+                                </span>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if garment.rack_location %}
+                                <span class="rack-badge">
+                                    {{ garment.rack_location }}
+                                </span>
+                            {% else %}
+                                <span class="muted-text">Not assigned</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if garment.damage_notes %}
+                                {{ garment.damage_notes }}
+                            {% else %}
+                                <span class="muted-text">None recorded</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="action-buttons">
+                                <a
+                                    href="{{ url_for('garment_qr', garment_id=garment.id) }}"
+                                    class="button button-small"
+                                    target="_blank"
+                                >
+                                    QR Tag
+                                </a>
+
+                                {% if garment.order %}
+                                <a
+                                    href="{{ url_for('order_detail', order_id=garment.order.id) }}"
+                                    class="button button-small"
+                                >
+                                    View Order
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">⌕</div>
+            <h3>No garments found</h3>
+
+            {% if query %}
+                <p>No garments matched "{{ query }}". Try another search term.</p>
+                <a href="{{ url_for('tracking') }}" class="button">
+                    View All Garments
+                </a>
+            {% else %}
+                <p>Garments associated with your laundry orders will appear here.</p>
+                <a href="{{ url_for('new_order') }}" class="button button-primary">
+                    Create New Order
+                </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

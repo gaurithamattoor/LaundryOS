@@ -1,0 +1,110 @@
+
+{% extends "base.html" %}
+
+{% block title %}Ready for Delivery | LaundryOS{% endblock %}
+{% block page_heading %}Ready for Delivery{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h2>Orders Ready for Collection</h2>
+        <p>All orders currently marked Ready for Delivery.</p>
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="button">
+        Back to Overview
+    </a>
+</div>
+
+<div class="panel">
+
+    <div class="panel-header">
+        <div>
+            <h2>Ready Orders</h2>
+            <p>{{ ready_orders|length }} order(s) waiting for collection</p>
+        </div>
+    </div>
+
+    {% if ready_orders %}
+
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Phone</th>
+                    <th>Service</th>
+                    <th>Order Date</th>
+                    <th>Expected Delivery</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for order in ready_orders %}
+                <tr>
+                    <td><strong>#{{ order.id }}</strong></td>
+
+                    <td>{{ order.customer.name }}</td>
+
+                    <td>{{ order.customer.phone }}</td>
+
+                    <td>{{ order.service }}</td>
+
+                    <td>
+                        {{ order.created_at.strftime("%d %b %Y") }}
+                    </td>
+
+                    <td>
+                        {% if order.due_date %}
+                            {{ order.due_date.strftime("%d %b %Y") }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <strong>₹{{ "%.2f"|format(order.total) }}</strong>
+                    </td>
+
+                    <td>
+                        <span class="status-badge
+                            {% if order.payment_status == 'Paid' %}
+                                status-paid
+                            {% else %}
+                                status-pending
+                            {% endif %}">
+                            {{ order.payment_status }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <a
+                            href="{{ url_for('order_detail', order_id=order.id) }}"
+                            class="table-link"
+                        >
+                            View Order
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <p>No orders are currently ready for delivery.</p>
+        <p>Orders will appear here when their status changes to Ready for Delivery.</p>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

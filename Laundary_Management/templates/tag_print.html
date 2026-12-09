@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Print Garment Tag</title>
+
+    <style>
+        @page {
+            size: 50mm 25mm;
+            margin: 0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f4;
+            font-family: Arial, sans-serif;
+        }
+
+        .print-controls {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .print-button {
+            padding: 10px 22px;
+            background: #167d78;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .tag {
+            width: 50mm;
+            height: 25mm;
+            margin: 20px auto;
+            padding: 2mm;
+            background: white;
+            border: 1px dashed #888;
+            overflow: hidden;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 1.5mm;
+            text-align: center;
+        }
+
+        .tag-number {
+            font-size: 8pt;
+            font-weight: bold;
+            color: #167d78;
+            overflow-wrap: anywhere;
+        }
+
+        .details {
+            font-size: 7pt;
+            line-height: 1.4;
+            color: #222;
+        }
+
+        .details p {
+            margin: 0;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .print-controls {
+                display: none;
+            }
+
+            .tag {
+                margin: 0;
+                border: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="print-controls">
+        <button class="print-button" onclick="window.print()">
+            Print Tag
+        </button>
+    </div>
+
+    <div class="tag">
+
+        <div class="tag-number">
+            {{ garment.tag_code }}
+        </div>
+
+        <div class="details">
+            <p>{{ garment.order.customer.name }}</p>
+            <p>{{ garment.order.customer.phone }}</p>
+        </div>
+
+    </div>
+
+</body>
+</html>
