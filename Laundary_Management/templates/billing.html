@@ -1,0 +1,370 @@
+
+{% extends "base.html" %}
+
+{% block title %}Billing | LaundryCare{% endblock %}
+{% block page_heading %}Billing & Payments{% endblock %}
+
+{% block content %}
+
+<style>
+.billing-page {
+    padding: 8px 0 28px;
+}
+
+.billing-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.billing-header h1 {
+    margin: 0 0 6px;
+    font-size: 27px;
+}
+
+.billing-header p {
+    margin: 0;
+    opacity: 0.7;
+}
+
+.billing-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.billing-stat {
+    background: var(--card-bg, #fff);
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 16px;
+    padding: 20px;
+}
+
+.billing-stat span {
+    display: block;
+    font-size: 13px;
+    opacity: 0.7;
+    margin-bottom: 8px;
+}
+
+.billing-stat strong {
+    font-size: 24px;
+}
+
+.billing-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 16px;
+    background: var(--card-bg, #fff);
+}
+
+.billing-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 920px;
+}
+
+.billing-table th,
+.billing-table td {
+    text-align: left;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-color, #e5e7eb);
+    vertical-align: middle;
+}
+
+.billing-table th {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.7;
+}
+
+.billing-table tr:last-child td {
+    border-bottom: none;
+}
+
+.payment-pill {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.payment-paid {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.payment-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.upi-box {
+    min-width: 180px;
+    padding: 12px;
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 12px;
+    text-align: center;
+}
+
+.upi-box img {
+    display: block;
+    width: 145px;
+    height: 145px;
+    max-width: 100%;
+    margin: 8px auto;
+}
+
+.upi-box .amount {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 5px 0;
+}
+
+.upi-box .upi-id {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+    opacity: 0.75;
+}
+
+.upi-box .hint {
+    font-size: 11px;
+    opacity: 0.7;
+    margin-top: 8px;
+}
+
+.payment-form {
+    display: grid;
+    gap: 8px;
+    min-width: 145px;
+}
+
+.payment-form select,
+.payment-form button {
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color, #d1d5db);
+    font: inherit;
+}
+
+.payment-form button {
+    border: none;
+    cursor: pointer;
+    color: #fff;
+    background: #167d78;
+    font-weight: 600;
+}
+
+.empty-billing {
+    padding: 36px;
+    text-align: center;
+    opacity: 0.7;
+}
+
+@media (max-width: 760px) {
+    .billing-summary {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="billing-page">
+
+    <div class="billing-header">
+        <div>
+            <p class="section-eyebrow">PAYMENT REGISTER</p>
+            <h1>Billing & Payments</h1>
+            <p>Manage order payments and generate exact-amount UPI QR codes.</p>
+        </div>
+    </div>
+
+    <div class="billing-summary">
+        <div class="billing-stat">
+            <span>Total Collected</span>
+            <strong>₹{{ "%.2f"|format(paid_total) }}</strong>
+        </div>
+
+        <a href="{{ url_for('billing', filter='pending') }}"
+            class="billing-stat"
+            style="text-decoration: none; color: inherit; display: block; cursor: pointer;">
+
+            <span>Pending Payments</span>
+            <strong>₹{{ "%.2f"|format(pending_total) }}</strong>
+
+            <div style="font-size: 12px; margin-top: 8px; color: #167d78;">
+                Click to view pending orders →
+            </div>
+        </a>
+
+        <div class="billing-stat">
+            <span>Total Orders</span>
+            <strong>{{ orders|length }}</strong>
+        </div>
+    </div>
+    
+
+    {% if payment_filter == "pending" %}
+        <div style="margin-bottom: 16px;">
+            <strong>Showing: Pending Payments</strong>
+            <a href="{{ url_for('billing') }}"
+            style="margin-left: 12px; color: #167d78;">
+                Show All Orders
+            </a>
+        </div>
+    {% endif %}
+
+    <div class="billing-table-wrap">
+
+    {% if orders %}
+
+        <table class="billing-table">
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>Service</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Payment Status</th>
+                    <th>UPI QR</th>
+                    <th>Update Payment</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>
+                        <a href="{{ url_for('order_detail', order_id=order.id) }}">
+                            #{{ order.id }}
+                        </a>
+                        <div style="font-size: 12px; opacity: .65; margin-top: 4px;">
+                            {{ order.created_at.strftime("%d %b %Y") }}
+                        </div>
+                    </td>
+
+                    <td>
+                        <strong>{{ order.customer.name }}</strong>
+                        <div style="font-size: 12px; opacity: .65; margin-top: 4px;">
+                            {{ order.customer.phone }}
+                        </div>
+                    </td>
+
+                    <td>{{ order.service or "Other" }}</td>
+
+                    <td>
+                        <strong>₹{{ "%.2f"|format(order.total) }}</strong>
+                    </td>
+
+                    <td>{{ order.payment_method }}</td>
+
+                    <td>
+                        {% if order.payment_status == "Paid" %}
+                            <span class="payment-pill payment-paid">Paid</span>
+                        {% else %}
+                            <span class="payment-pill payment-pending">Pending</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if order.payment_method == "UPI"
+                              and order.payment_status != "Paid"
+                              and order.total > 0 %}
+
+                            <div class="upi-box">
+                                <div><strong>Scan to pay</strong></div>
+
+                                <img
+                                    src="{{ url_for('upi_qr', order_id=order.id) }}"
+                                    alt="UPI QR code for order {{ order.id }}"
+                                    loading="lazy"
+                                >
+
+                                <div class="amount">
+                                    ₹{{ "%.2f"|format(order.total) }}
+                                </div>
+
+                                <div class="upi-id">{{ upi_id }}</div>
+
+                                <div class="hint">
+                                    Verify the payment in your UPI app before marking Paid.
+                                </div>
+
+                                <a
+                                    href="{{ url_for('upi_qr', order_id=order.id) }}"
+                                    target="_blank"
+                                    rel="noopener"
+                                    download="LaundryOS_Order_{{ order.id }}_UPI.png"
+                                >
+                                    Open QR image
+                                </a>
+                            </div>
+
+                        {% elif order.payment_status == "Paid" %}
+                            <span style="opacity: .65;">Payment marked Paid</span>
+                        {% elif order.payment_method == "UPI" %}
+                            <span style="opacity: .65;">Amount unavailable</span>
+                        {% else %}
+                            <span style="opacity: .65;">Not applicable</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <form
+                            class="payment-form"
+                            method="POST"
+                            action="{{ url_for('update_payment', order_id=order.id) }}"
+                        >
+                            <select name="payment_method" aria-label="Payment method">
+                                {% for method in ["UPI", "Card", "Cash", "Other"] %}
+                                    <option
+                                        value="{{ method }}"
+                                        {% if order.payment_method == method %}selected{% endif %}
+                                    >
+                                        {{ method }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+
+                            <select name="payment_status" aria-label="Payment status">
+                                <option
+                                    value="Pending"
+                                    {% if order.payment_status != "Paid" %}selected{% endif %}
+                                >
+                                    Pending
+                                </option>
+
+                                <option
+                                    value="Paid"
+                                    {% if order.payment_status == "Paid" %}selected{% endif %}
+                                >
+                                    Paid
+                                </option>
+                            </select>
+
+                            <button type="submit">Save Payment</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+            <div class="empty-billing">
+                <h3>No orders available</h3>
+                <p>Create an order to see its billing details here.</p>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+
+{% endblock %}

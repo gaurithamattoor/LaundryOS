@@ -1,0 +1,439 @@
+
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.id }} | LaundryCare{% endblock %}
+{% block page_heading %}Order Details{% endblock %}
+
+{% block content %}
+
+<!-- PAGE INTRO -->
+<section class="welcome-section">
+    <div>
+        <p class="section-eyebrow">ORDER MANAGEMENT / ORDER #{{ order.id }}</p>
+        <h2>Order #{{ order.id }}</h2>
+        <p>Review customer information, garment details, payment, and processing status.</p>
+    </div>
+
+    <a href="{{ url_for('orders') }}" class="button button-secondary">
+        ← All Orders
+    </a>
+</section>
+
+
+<!-- ORDER SUMMARY -->
+<section class="stats-grid">
+
+    <article class="stat-card">
+        <div class="stat-card-top">
+            <span class="stat-label">Order Total</span>
+            <span class="stat-icon icon-mint">₹</span>
+        </div>
+
+        <h3>₹{{ "%.2f"|format(order.total) }}</h3>
+        <p class="stat-note">{{ order.service or "Laundry Service" }}</p>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-card-top">
+            <span class="stat-label">Laundry Status</span>
+            <span class="stat-icon icon-blue">↻</span>
+        </div>
+
+        <h3 class="detail-stat-status">{{ order.status }}</h3>
+        <p class="stat-note">Current processing stage</p>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-card-top">
+            <span class="stat-label">Payment</span>
+            <span class="stat-icon icon-peach">₹</span>
+        </div>
+
+        <h3>{{ order.payment_status }}</h3>
+        <p class="stat-note">{{ order.payment_method }}</p>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-card-top">
+            <span class="stat-label">Order Date</span>
+            <span class="stat-icon icon-lavender">▦</span>
+        </div>
+
+        <h3>{{ order.created_at.strftime("%d %b %Y") }}</h3>
+        <p class="stat-note">{{ order.created_at.strftime("%I:%M %p") }}</p>
+    </article>
+
+</section>
+
+
+<div class="dashboard-two-column">
+
+    <!-- CUSTOMER INFORMATION -->
+   
+<div class="dashboard-two-column">
+
+    <!-- CUSTOMER INFORMATION -->
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <p class="section-eyebrow">CUSTOMER INFORMATION</p>
+                <h2>Customer Details</h2>
+            </div>
+        </div>
+
+        <div class="detail-list">
+
+            <div class="detail-row">
+                <span>Customer Name</span>
+                <strong>{{ order.customer.name }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Phone Number</span>
+                <strong>{{ order.customer.phone }}</strong>
+            </div>
+
+            <div class="detail-row">
+                <span>Address</span>
+                <strong>{{ order.customer.address or "Not provided" }}</strong>
+            </div>
+
+        </div>
+    </section>
+
+</div>
+
+<!-- BILLING SUMMARY -->
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <p class="section-eyebrow">BILLING INFORMATION</p>
+            <h2>Order Amount Breakdown</h2>
+        </div>
+    </div>
+
+    <div class="detail-list">
+
+        <div class="detail-row">
+            <span>Subtotal</span>
+            <strong>₹{{ "%.2f"|format(order.subtotal or 0) }}</strong>
+        </div>
+
+        {% if order.discount_amount and order.discount_amount > 0 %}
+        <div class="detail-row">
+            <span>
+                Discount
+                {% if order.discount_type == "percentage" %}
+                    ({{ order.discount_value }}%)
+                {% elif order.discount_type == "fixed" %}
+                    (Flat Discount)
+                {% endif %}
+            </span>
+
+            <strong style="color: #16805d;">
+                −₹{{ "%.2f"|format(order.discount_amount) }}
+            </strong>
+        </div>
+        {% endif %}
+
+        {% if order.express_service %}
+        <div class="detail-row">
+            <span>Express Charge</span>
+            <strong>₹100.00</strong>
+        </div>
+        {% endif %}
+
+
+        {% if order.starching %}
+        <div class="detail-row">
+            <span>Starching</span>
+            <strong>₹35.00</strong>
+        </div>
+        {% endif %}
+
+        {% if order.hanger %}
+        <div class="detail-row">
+            <span>Hanger</span>
+            <strong>₹20.00</strong>
+        </div>
+        {% endif %}
+
+        {% if order.extra_packaging %}
+        <div class="detail-row">
+            <span>Extra Packaging</span>
+            <strong>₹25.00</strong>
+        </div>
+        {% endif %}
+
+
+        <div class="detail-row">
+            <span>Final Amount</span>
+            <strong>₹{{ "%.2f"|format(order.total) }}</strong>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- GARMENT INFORMATION -->
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <p class="section-eyebrow">GARMENT RECORDS</p>
+            <h2>Garments and Tags</h2>
+        </div>
+    </div>
+
+    <div class="detail-list">
+
+        <div class="detail-row">
+            <span>Garment Category</span>
+            <strong>{{ order.garment_category or "Not specified" }}</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Garment / Item</span>
+            <strong>{{ order.garment_item or "Not specified" }}</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Material</span>
+            <strong>{{ order.material or "Not specified" }}</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Garment Description</span>
+            <strong>{{ order.garment_names or "Not provided" }}</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Existing Damage / Stains</span>
+            <strong>{{ order.damage_notes or "None recorded" }}</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Special Instructions</span>
+            <strong>{{ order.special_instructions or "None" }}</strong>
+        </div>
+
+    </div>
+
+    {% if order.garments %}
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Garment</th>
+                        <th>Tag Code</th>
+                        <th>Damage Notes</th>
+                        <th>QR Tag</th>
+                        <th>Print Tag</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for garment in order.garments %}
+                    <tr>
+                        <td>{{ garment.name }}</td>
+
+                        <td>
+                            <strong>{{ garment.tag_code }}</strong>
+                        </td>
+
+                        <td>{{ garment.damage_notes or "None recorded" }}</td>
+
+                        <td>
+                            <a
+                                href="{{ url_for('garment_qr', garment_id=garment.id) }}"
+                                class="table-link"
+                                target="_blank"
+                            >
+                                View QR
+                            </a>
+                        </td>
+
+                        <td>
+                            <a
+                                href="{{ url_for('print_garment_tag', garment_id=garment.id) }}"
+                                class="button button-primary"
+                                target="_blank"
+                            >
+                                Print Tag
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">
+            No individual garment tags are linked to this order.
+        </p>
+    {% endif %}
+</section>
+
+
+<!-- UPDATE ORDER STATUS -->
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <p class="section-eyebrow">PROCESSING MANAGEMENT</p>
+            <h2>Update Laundry Status</h2>
+        </div>
+    </div>
+
+    <form
+        method="POST"
+        action="{{ url_for('update_order', order_id=order.id) }}"
+        class="form-layout"
+    >
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label for="status">Current Status</label>
+
+                <select name="status" id="status" required>
+                    {% for status in [
+                        "Received",
+                        "Sorting",
+                        "Washing",
+                        "Ironing",
+                        "Quality Check",
+                        "Ready for Delivery",
+                        "Handed Over",
+                        "Cancelled"
+                    ] %}
+                    <option
+                        value="{{ status }}"
+                        {% if order.status == status %}selected{% endif %}
+                    >
+                        {{ status }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="due_date">Expected Delivery Date</label>
+
+                <input
+                    type="date"
+                    id="due_date"
+                    name="due_date"
+                    value="{{ order.due_date.strftime('%Y-%m-%d') if order.due_date else '' }}"
+                >
+            </div>
+
+        </div>
+
+        <button type="submit" class="button button-primary">
+            Save Order Updates
+        </button>
+        <a
+            href="/orders/{{ order.id }}/whatsapp-status"
+            class="button button-secondary"
+            target="_blank">
+            Send WhatsApp Update
+        </a>
+    </form>
+</section>
+
+
+<!-- PAYMENT MANAGEMENT -->
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <p class="section-eyebrow">BILLING MANAGEMENT</p>
+            <h2>Payment Details</h2>
+        </div>
+    </div>
+
+    <div class="detail-list">
+
+        <div class="detail-row">
+            <span>Total Amount</span>
+            <strong>₹{{ "%.2f"|format(order.total) }}</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Payment Status</span>
+            <strong>{{ order.payment_status }}</strong>
+        </div>
+
+        <div class="detail-row">
+            <span>Payment Method</span>
+            <strong>{{ order.payment_method }}</strong>
+        </div>
+
+    </div>
+
+    <form
+        method="POST"
+        action="{{ url_for('update_payment', order_id=order.id) }}"
+        class="form-layout"
+    >
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label for="payment_status">Payment Status</label>
+
+                <select id="payment_status" name="payment_status" required>
+                    <option
+                        value="Pending"
+                        {% if order.payment_status == "Pending" %}selected{% endif %}
+                    >
+                        Pending
+                    </option>
+
+                    <option
+                        value="Paid"
+                        {% if order.payment_status == "Paid" %}selected{% endif %}
+                    >
+                        Paid
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="payment_method">Payment Method</label>
+
+                <select id="payment_method" name="payment_method" required>
+                    {% for method in ["Cash", "UPI", "Card"] %}
+                    <option
+                        value="{{ method }}"
+                        {% if order.payment_method == method %}selected{% endif %}
+                    >
+                        {{ method }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+        </div>
+
+        <button type="submit" class="button button-primary">
+            Update Payment
+        </button>
+    </form>
+</section>
+
+
+<!-- ACTIONS -->
+<div class="form-actions">
+
+    <a
+        href="{{ url_for('receipt', order_id=order.id) }}"
+        class="button button-primary"
+        target="_blank"
+    >
+        Print Receipt
+    </a>
+
+    <a href="{{ url_for('orders') }}" class="button button-secondary">
+        Back to Orders
+    </a>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,335 @@
+
+{% extends "base.html" %}
+
+{% block title %}Overview | LaundryOS{% endblock %}
+{% block page_heading %}Overview{% endblock %}
+
+{% block content %}
+
+<!-- WELCOME SECTION -->
+<section class="welcome-section">
+    <div>
+        <p class="section-eyebrow">YOUR BUSINESS AT A GLANCE</p>
+        <h2>Welcome to LaundryOS</h2>
+        <p>Manage orders, track garments, and keep your laundry running smoothly.</p>
+    </div>
+
+    <a href="{{ url_for('new_order') }}" class="button button-primary">
+        + Create New Order
+    </a>
+</section>
+
+<!-- SUMMARY CARDS -->
+<section class="stats-grid">
+
+    <article class="stat-card">
+        <div class="stat-card-top">
+            <span class="stat-label">Today's Orders</span>
+            <span class="stat-icon icon-mint">▤</span>
+        </div>
+        <h3>{{ todays_order_count|default(orders_today|default(0)) }}</h3>
+        <p class="stat-note">Orders received today</p>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-card-top">
+            <span class="stat-label">Revenue Collected Today</span>
+            <span class="stat-icon icon-blue">₹</span>
+        </div>
+        <h3>₹{{ "%.2f"|format(revenue_today|default(today_revenue|default(0))) }}</h3>
+        <p class="stat-note">Paid orders only</p>
+    </article>
+
+    
+    <a href="{{ url_for('ready_delivery_orders') }}" class="dashboard-card-link">
+        <article class="stat-card">
+            <div class="stat-card-top">
+                <span class="stat-label">Ready for Delivery</span>
+                <span class="stat-icon icon-peach">✓</span>
+            </div>
+            <h3>{{ ready_for_pickup|default(ready_orders|default(0)) }}</h3>
+            <p class="stat-note">Click to view orders ready for collection →</p>
+        </article>
+    </a>
+
+
+    <a href="{{ url_for('pending_payment_orders') }}"
+   class="dashboard-card-link">
+
+        <article class="stat-card">
+            <div class="stat-card-top">
+                <span class="stat-label">Pending Payments</span>
+                <span class="stat-icon icon-lavender">₹</span>
+            </div>
+
+            <h3>₹{{ "%.2f"|format(pending_payments|default(0)) }}</h3>
+
+            <p class="stat-note">Amount yet to be collected</p>
+            <p class="stat-note">Click here to view pending payments →</p>
+        </article>
+
+    </a>
+
+</section>
+
+<!-- BUSINESS OVERVIEW -->
+<section class="stats-grid stats-grid-secondary">
+
+    <article class="mini-stat-card">
+        <span class="mini-stat-label">Total Customers</span>
+        <strong>{{ total_customers|default(0) }}</strong>
+    </article>
+
+    <article class="mini-stat-card">
+        <span class="mini-stat-label">Total Orders</span>
+        <strong>{{ total_orders|default(0) }}</strong>
+    </article>
+
+    <article class="mini-stat-card">
+        <span class="mini-stat-label">Active Orders</span>
+        <strong>{{ active_orders|default(0) }}</strong>
+    </article>
+
+    <article class="mini-stat-card">
+        <span class="mini-stat-label">Total Order Value</span>
+        <strong>₹{{ "%.2f"|format(revenue|default(0)) }}</strong>
+    </article>
+
+</section>
+
+<!-- WORKFLOW AND RECENT ACTIVITY -->
+<section class="dashboard-two-column">
+
+    <!-- LIVE ORDER WORKFLOW -->
+    <article class="panel">
+
+        <div class="panel-header">
+            <div>
+                <p class="section-eyebrow">ORDER PROGRESS</p>
+                <h2>Live Order Workflow</h2>
+                <p>Number of orders currently at each stage.</p>
+            </div>
+
+            <a href="{{ url_for('orders') }}" class="text-link">
+                View all →
+            </a>
+        </div>
+
+        {% set workflow_data = workflow|default({}) %}
+        {% set workflow_max = max_workflow_count|default(1) %}
+
+        <div class="workflow-list">
+
+            {% if workflow_data is mapping %}
+
+                {% for stage, count in workflow_data.items() %}
+                    <div class="workflow-item">
+
+                        <div class="workflow-item-heading">
+                            <span>{{ stage }}</span>
+                            <strong>{{ count }}</strong>
+                        </div>
+
+                        <div class="progress-track">
+                            <div
+                                class="progress-fill"
+                                style="width: {{ (count / workflow_max * 100) if workflow_max else 0 }}%;"
+                            ></div>
+                        </div>
+
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <p>No workflow data available yet.</p>
+                    </div>
+                {% endfor %}
+
+            {% else %}
+
+                {% for stage in workflow_data %}
+                    <div class="workflow-item">
+
+                        <div class="workflow-item-heading">
+                            <span>{{ stage.name }}</span>
+                            <strong>{{ stage.count }}</strong>
+                        </div>
+
+                        <div class="progress-track">
+                            <div
+                                class="progress-fill"
+                                style="width: {{ (stage.count / workflow_max * 100) if workflow_max else 0 }}%;"
+                            ></div>
+                        </div>
+
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <p>No workflow data available yet.</p>
+                    </div>
+                {% endfor %}
+
+            {% endif %}
+
+        </div>
+
+    </article>
+
+    <!-- RECENT ACTIVITY -->
+    <article class="panel">
+
+        <div class="panel-header">
+            <div>
+                <p class="section-eyebrow">LATEST UPDATES</p>
+                <h2>Recent Activity</h2>
+            </div>
+        </div>
+
+        <div class="activity-list">
+
+            {% for activity in recent_activities|default([]) %}
+                <div class="activity-item">
+                    <div class="activity-dot"></div>
+
+                    <div class="activity-content">
+                        <strong>{{ activity.action }}</strong>
+                        <p>{{ activity.details }}</p>
+                        <span class="activity-time">
+                            {{ activity.created_at.strftime("%d %b %Y, %I:%M %p") }}
+                        </span>
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>No activity recorded yet.</p>
+                    <p>Updates will appear here as you use the system.</p>
+                </div>
+            {% endfor %}
+
+        </div>
+
+    </article>
+
+</section>
+
+<!-- RECENT ORDERS -->
+<section class="panel">
+
+    <div class="panel-header">
+        <div>
+            <p class="section-eyebrow">LATEST ORDERS</p>
+            <h2>Recent Orders</h2>
+        </div>
+
+        <a href="{{ url_for('orders') }}" class="text-link">
+            View all orders →
+        </a>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Service</th>
+                    <th>Order Date</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for order in recent_orders|default([]) %}
+                    <tr>
+                        <td><strong>#{{ order.id }}</strong></td>
+
+                        <td>
+                            <div class="table-primary-text">
+                                {{ order.customer.name }}
+                            </div>
+                            <span class="table-secondary-text">
+                                {{ order.customer.phone }}
+                            </span>
+                        </td>
+
+                        <td>{{ order.service or "Laundry Service" }}</td>
+
+                        <td>{{ order.created_at.strftime("%d %b %Y") }}</td>
+
+                        <td><strong>₹{{ "%.2f"|format(order.total) }}</strong></td>
+
+                        <td>
+                            <span class="status-badge {% if order.payment_status == 'Paid' %}status-paid{% else %}status-pending{% endif %}">
+                                {{ order.payment_status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="status-badge status-neutral">
+                                {{ order.status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <a href="{{ url_for('order_detail', order_id=order.id) }}"
+                               class="table-link">
+                                View
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="empty-table">
+                            No orders yet.
+                            <a href="{{ url_for('new_order') }}">Create your first order.</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+<!-- INVENTORY OVERVIEW -->
+<section class="panel">
+
+    <div class="panel-header">
+        <div>
+            <p class="section-eyebrow">STOCK MONITORING</p>
+            <h2>Inventory Overview</h2>
+        </div>
+
+        <a href="{{ url_for('inventory') }}" class="text-link">
+            Manage inventory →
+        </a>
+    </div>
+
+    {% set stock_items = low_stock|default(low_stock_items|default([])) %}
+
+    {% if stock_items %}
+        <div class="stock-alert-list">
+            {% for item in stock_items %}
+                <div class="stock-alert-item">
+                    <div class="stock-alert-icon">!</div>
+
+                    <div class="stock-alert-info">
+                        <strong>{{ item.name }}</strong>
+                        <p>Current stock: {{ item.quantity }} {{ item.unit }}</p>
+                    </div>
+
+                    <span class="status-badge status-pending">Low Stock</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>All inventory items are above their minimum stock levels.</p>
+        </div>
+    {% endif %}
+
+</section>
+
+{% endblock %}

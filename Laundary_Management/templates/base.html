@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}LaundryOS{% endblock %}</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+    <script
+        src="{{ url_for('static', filename='app.js') }}"
+        defer
+    ></script>
+</head>
+
+<body>
+    <div class="app-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-logo">L</div>
+
+                <div class="brand-text">
+                    <h2>LaundryOS</h2>
+                    <p>Laundry Management</p>
+                </div>
+            </div>
+
+            <nav class="navigation">
+
+                <p class="nav-heading">WORKSPACE</p>
+
+                <a
+                    href="{{ url_for('dashboard') }}"
+                    class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}"
+                >
+                    <span class="nav-icon">⌂</span>
+                    <span>Overview</span>
+                </a>
+
+                <a
+                    href="{{ url_for('orders') }}"
+                    class="nav-link {% if request.endpoint in ['orders', 'order_detail'] %}active{% endif %}"
+                >
+                    <span class="nav-icon">▤</span>
+                    <span>All Orders</span>
+                </a>
+
+                <a
+                    href="{{ url_for('new_order') }}"
+                    class="nav-link {% if request.endpoint == 'new_order' %}active{% endif %}"
+                >
+                    <span class="nav-icon">＋</span>
+                    <span>Create Order</span>
+                </a>
+
+                <a
+                    href="{{ url_for('customers') }}"
+                    class="nav-link {% if request.endpoint == 'customers' %}active{% endif %}"
+                >
+                    <span class="nav-icon">♙</span>
+                    <span>Customers</span>
+                </a>
+
+                <p class="nav-heading">OPERATIONS</p>
+
+                <a
+                    href="{{ url_for('tracking') }}"
+                    class="nav-link {% if request.endpoint == 'tracking' %}active{% endif %}"
+                >
+                    <span class="nav-icon">⌕</span>
+                    <span>Garment Tracking</span>
+                </a>
+
+                <a
+                    href="{{ url_for('billing') }}"
+                    class="nav-link {% if request.endpoint in ['billing', 'update_payment'] %}active{% endif %}"
+                >
+                    <span class="nav-icon">₹</span>
+                    <span>Billing & Payments</span>
+                </a>
+
+                <a
+                    href="{{ url_for('racks') }}"
+                    class="nav-link {% if request.endpoint == 'racks' %}active{% endif %}"
+                >
+                    <span class="nav-icon">▦</span>
+                    <span>Rack Locations</span>
+                </a>
+
+                <p class="nav-heading">MANAGEMENT</p>
+
+                <a
+                    href="{{ url_for('inventory') }}"
+                    class="nav-link {% if request.endpoint in ['inventory', 'adjust_inventory'] %}active{% endif %}"
+                >
+                    <span class="nav-icon">▣</span>
+                    <span>Inventory</span>
+                </a>
+
+                <a
+                    href="{{ url_for('reports') }}"
+                    class="nav-link {% if request.endpoint == 'reports' %}active{% endif %}"
+                >
+                    <span class="nav-icon">▥</span>
+                    <span>Reports & Analytics</span>
+                </a>
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-footer-icon">✦</div>
+
+                <div>
+                    <strong>LaundryOS</strong>
+                    <p>Smart Laundry System</p>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header class="topbar">
+
+                <div class="topbar-title">
+                    <p class="topbar-eyebrow">LAUNDRY MANAGEMENT SYSTEM</p>
+
+                    <h1>
+                        {% block page_heading %}Overview{% endblock %}
+                    </h1>
+                </div>
+
+                <div class="topbar-actions">
+                    <span class="system-status">
+                        <span class="status-dot"></span>
+                        System Active
+                    </span>
+
+                    <a
+                        href="{{ url_for('new_order') }}"
+                        class="button button-primary"
+                    >
+                        + New Order
+                    </a>
+                </div>
+
+            </header>
+
+            <section class="page-content">
+
+                <!-- FLASH MESSAGES -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-container">
+                            {% for category, message in messages %}
+                                <div class="flash-message flash-{{ category }}">
+                                    <span>{{ message }}</span>
+
+                                    <button
+                                        type="button"
+                                        class="flash-close"
+                                        onclick="this.parentElement.remove()"
+                                        aria-label="Dismiss message"
+                                    >
+                                        ×
+                                    </button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <!-- PAGE-SPECIFIC CONTENT -->
+                {% block content %}{% endblock %}
+
+            </section>
+
+            <footer class="main-footer">
+                <p>© {{ now.year if now is defined else 2026 }} LaundryOS · Laundry Management System</p>
+                <p>Clean clothes. Clear records.</p>
+            </footer>
+
+        </main>
+
+    </div>
+</body>
+</html>

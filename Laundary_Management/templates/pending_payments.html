@@ -1,0 +1,64 @@
+
+{% extends "base.html" %}
+
+{% block title %}Pending Payments | LaundryOS{% endblock %}
+{% block page_heading %}Pending Payments{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h2>Orders with Pending Payments</h2>
+        <p>View all orders with payments yet to be collected.</p>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="button button-secondary">
+        ← Back to Overview
+    </a>
+</div>
+
+<div class="table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Phone</th>
+                <th>Service</th>
+                <th>Order Date</th>
+                <th>Total Amount</th>
+                <th>Payment Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for order in pending_orders %}
+            <tr>
+                <td>#{{ order.id }}</td>
+                <td>{{ order.customer.name }}</td>
+                <td>{{ order.customer.phone }}</td>
+                <td>{{ order.service }}</td>
+                <td>{{ order.created_at.strftime("%d %b %Y") }}</td>
+                <td>₹{{ "%.2f"|format(order.total) }}</td>
+                <td>
+                    <span class="status-badge">{{ order.payment_status }}</span>
+                </td>
+                <td>
+                    <a href="{{ url_for('order_detail', order_id=order.id) }}"
+                       class="button button-secondary">
+                        View Order
+                    </a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" style="text-align:center; padding:25px;">
+                    No pending payment orders found.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
